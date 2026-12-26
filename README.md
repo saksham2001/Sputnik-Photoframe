@@ -2,7 +2,7 @@
 
 ![Walnut frame with a red sun, snowcapped mountain and sailboat on the E6 display](renders/hero.webp)
 
-A miniature wall frame for **Sputnik Rev B.3** and the [Waveshare 1.54″ Spectra 6 module, SKU 35486](https://docs.waveshare.com/1.54inch_e-Paper_E). The 27 mm square picture sits 3 mm above centre in a bevelled mat. The frame measures **84 × 92 × 26.6 mm**.
+A miniature wall frame for **Sputnik Rev B.3** and the [Waveshare 1.54″ Spectra 6 module, SKU 35486](https://docs.waveshare.com/1.54inch_e-Paper_E). The **86 × 112 mm** frame sits **12.8 mm** off the wall, including the raised moulding. The 27 mm square picture sits 10 mm above centre, leaving a wider lower margin for the electronics.
 
 Four [original prints](art/) rotate every six hours, entirely offline. The E6 holds each picture with the display powered down. Sputnik sleeps on battery and stays programmable on USB-C.
 
@@ -15,14 +15,16 @@ Print one of each at 100% in the supplied orientation. Start with a 0.4 mm nozzl
 | Part | Finish | Print face |
 | --- | --- | --- |
 | [Frame](enclosure/frame.stl) | Walnut brown | Raised moulding up |
-| [Mat](enclosure/mat.stl) | Warm ivory | Smooth face on the bed |
+| [Mat](enclosure/mat.stl) | Warm ivory | Both bevels up |
 | [Back](enclosure/back.stl) | Matching brown | Keyhole against the bed |
 
-The ribs and mitre lines print in one piece. Wood grain and ink colours are simulated. Check the bridge above USB-C before fitting the board.
+The ribs and mitre lines print in one piece. The 1.4 mm mat fits inside the moulding. Wood grain and ink colours are simulated.
+
+![Bottom profile showing the shallow frame and USB-C opening](renders/profile.webp)
 
 [STEP assembly](enclosure/sputnik.step) · [Parametric source](enclosure/frame.py) · Rebuild with Python 3.13, CadQuery 2.8.0 and `python3 enclosure/frame.py`.
 
-![Exploded view from the keyhole back through the optional cell, Sputnik, display, mat and moulding](renders/parts.webp)
+![Exploded view with the display above Sputnik and the optional battery to its left, all mounted on the same back](renders/parts.webp)
 
 ## Wire
 
@@ -69,10 +71,12 @@ python3 gallery.py --minutes 60 --flash /dev/cu.usbmodem101 ~/Pictures/Frame
 
 <img src="renders/back.webp" width="410" alt="Rear keyhole, recessed screws and bottom USB-C opening">
 
-1. Test the 1.65 mm (M2) and 2.05 mm (M2.5) pilots on scrap. Form threads before installing electronics.
-2. Point the mat’s triangle up. From the front, the orange flex goes left and the harness exits right. Remove the module’s screws and brass posts. Check the **43 × 28 mm** hole spacing and **2.2 mm** allowance for glass and adhesive. Fasten the carrier to the mat from behind with **four M2 × 5 mm** screws. Centre the picture without pressing the glass.
-3. Fasten Sputnik component side up, USB-C down, with **two M2 × 4 mm** screws. Use low heads no larger than Ø4 × 1.6 mm on both boards. Route the harness through the right side, clear of the flex and screw posts.
-4. Power via USB-C or secure a protected 1S LiPo up to **20 × 30.5 × 6 mm** vertically at upper left with thin tape. Verify B+ and B− polarity, pouch clearance and the cell’s [4.2 V charge rating](https://www.ti.com/product/BQ24074) at about 200 mA. Rev B.3 has no cell temperature sensing.
-5. Seat the mat in the back. Fit the frame with **four M2.5 × 20 mm** pan heads from the rear. Hang on a suitable wall screw with a 3 mm shank, 7 mm head and about 2.6 mm under the head. Lower the frame 10 mm to engage the slot.
+Use low-profile M2 screws. Test the 1.65 mm pilots on scrap and form the threads before mounting electronics. The blind holes are shallow, so check screw lengths before tightening.
 
-**Prototype status** · The firmware compiles and the three print meshes are watertight. The renders use simplified electronics. Physical fit, panel orientation and battery runtime still need a bench check.
+1. **Display** · Lay the back flat with the keyhole at the top. Remove the module’s screws and brass posts. Connect the harness and seat the display face up on the four upper posts, flex left and cable right. Use **four M2 × 4 mm** screws with heads up to Ø4 × 1.6 mm. Check the 43 × 28 mm hole pattern, 4.6 mm space below the carrier and 3.8 mm above the posts for the entire carrier and glass.
+2. **Sputnik** · Place the board below the display, USB-C down. Use **two M2 × 4 mm** screws with **0.5 mm nylon washers** under the heads. Tuck the wires into the right channel. Use a slim USB-C plug with a body up to **13 × 6 mm**.
+3. **Power** · USB-C alone works. For cordless use, tape a protected 1S LiPo up to **20 × 30.5 × 6 mm** vertically to the left of Sputnik, leads down. Keep it clear of the mat supports. Verify B+ and B− polarity and compatibility with [4.2 V charging](https://www.ti.com/product/BQ24074) at about 200 mA. Rev B.3 has no cell temperature sensing.
+4. **Front** · Rest the mat bevels up on its six supports, wider margin at the bottom. Check the image alignment and make sure the mat clears the glass. Fit the moulding and fasten from behind with **four M2 × 10 mm** screws with heads up to Ø4 × 1.3 mm.
+5. **Wall** · Use a suitable wall screw with a 3 mm shank and 7 mm head. Leave about 2.8 mm under the head and lower the frame 10 mm onto the slot.
+
+**Prototype status** · The firmware compiles and the three print meshes are watertight. The fit checks use a 1.6 mm display carrier and estimated connector dimensions. The renders simplify the electronics. Check physical fit, panel orientation and battery runtime on the bench.
