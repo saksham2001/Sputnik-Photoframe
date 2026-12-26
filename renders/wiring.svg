@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1100" height="586" viewBox="0 0 1100 586"
+     font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Sputnik Rev B.3 to Waveshare 35486</title>
+  <desc id="desc">Component side with USB-C down. Connect BUSY to the upper-left gold pad of J7
+    under the two alignment holes. Connect the other eight wires to the two groups of pads
+    along the right edge, starting with PWR at BL.</desc>
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".25">
+      <stop stop-color="#b6b4ac"/><stop offset=".38" stop-color="#dcd8cf"/>
+      <stop offset="1" stop-color="#bfbeb9"/>
+    </linearGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#383c3b"/><stop offset="1" stop-color="#202527"/>
+    </linearGradient>
+    <rect id="tp" x="-6.5" y="-13" width="13" height="26" rx="3.25"/>
+    <g id="mount">
+      <circle r="20" fill="#c5a86c"/>
+      <circle r="11" fill="#f9f5ec"/>
+    </g>
+    <g id="cap">
+      <rect x="-12" y="-6.5" width="24" height="13" rx="2" fill="#b8ad97"/>
+      <rect x="-5.6" y="-6.5" width="11.2" height="13" fill="#7c6653"/>
+    </g>
+    <g id="res">
+      <rect x="-12" y="-6" width="24" height="12" rx="1.5" fill="#aaa496"/>
+      <rect x="-6" y="-6" width="12" height="12" fill="#242626"/>
+    </g>
+    <g id="switch">
+      <rect x="-21" y="-8" width="42" height="16" rx="1" fill="#b59d73"/>
+      <rect x="-15" y="-12" width="30" height="24" rx="2" fill="#b3b2a9"/>
+      <circle r="7.5" fill="#2f3234"/>
+    </g>
+    <g id="chip">
+      <rect x="-15" y="-15" width="30" height="30" rx="1.5" fill="#191e21" stroke="#676966"/>
+      <circle cx="-10" cy="-10" r="1.5" fill="#a9a79c"/>
+    </g>
+    <g id="j7">
+      <g fill="#f9f5ec">
+        <circle cx="-10.16" cy="-25.4" r="4.953"/>
+        <circle cx="10.16" cy="-25.4" r="4.953"/>
+        <circle cy="25.4" r="4.953"/>
+      </g>
+      <g fill="#e3bc70">
+        <circle cx="-6.35" cy="-12.7" r="3.937"/><circle cx="6.35" cy="-12.7" r="3.937"/>
+        <circle cx="-6.35" r="3.937"/><circle cx="6.35" r="3.937"/>
+        <circle cx="-6.35" cy="12.7" r="3.937"/><circle cx="6.35" cy="12.7" r="3.937"/>
+      </g>
+      <path d="M6.35 19.05H12.7V12.7" fill="none" stroke="#d1cfc6" stroke-width="1.4"/>
+      <circle cx="-6.35" cy="-12.7" r="5.45" stroke="#ff8157" stroke-width="1.7" fill="none"/>
+    </g>
+  </defs>
+  <rect width="1100" height="586" fill="#f9f5ec"/>
+  <!-- Rev B.3, component side. Board coordinates in tenths of a millimetre. -->
+  <g transform="translate(267 300) scale(1.1)">
+    <path d="M50 214.243A220 220 0 1 0 -50 214.243Z" fill="url(#mask)"/>
+    <use xlink:href="#mount" x="-196"/><use xlink:href="#mount" x="196"/>
+    <g fill="#ae976b">
+      <use xlink:href="#tp" transform="translate(-177.47 94.36) rotate(-118)"/>
+      <use xlink:href="#tp" transform="translate(-186.36 75.3) rotate(-112)"/>
+      <use xlink:href="#tp" transform="translate(-193.69 -53.72) rotate(-74.5)"/>
+      <use xlink:href="#tp" transform="translate(-197.95 -34.9) rotate(-80)"/>
+      <use xlink:href="#tp" transform="translate(-187.65 -72.03) rotate(-69)"/>
+      <use xlink:href="#tp" transform="translate(-179.88 -89.69) rotate(-63.5)"/>
+      <use xlink:href="#tp" transform="translate(-170.46 -106.51) rotate(-58)"/>
+      <use xlink:href="#tp" transform="translate(-159.46 -122.36) rotate(-52.5)"/>
+      <use xlink:href="#tp" transform="translate(-197.95 34.9) rotate(-100)"/>
+      <use xlink:href="#tp" transform="translate(-193.21 55.4) rotate(-106)"/>
+    </g>
+    <g fill="#efc46e">
+      <use xlink:href="#tp" transform="translate(177.47 -94.36) rotate(62)"/>
+      <use xlink:href="#tp" transform="translate(186.36 -75.3) rotate(68)"/>
+      <use xlink:href="#tp" transform="translate(193.21 -55.4) rotate(74)"/>
+      <use xlink:href="#tp" transform="translate(197.95 -34.9) rotate(80)"/>
+      <use xlink:href="#tp" transform="translate(197.95 34.9) rotate(100)"/>
+      <use xlink:href="#tp" transform="translate(193.21 55.4) rotate(106)"/>
+      <use xlink:href="#tp" transform="translate(186.36 75.3) rotate(112)"/>
+      <use xlink:href="#tp" transform="translate(177.47 94.36) rotate(118)"/>
+    </g>
+    <!-- ESP32-S3-WROOM-1U and USB-C -->
+    <path d="M-90 -148V32M90 -148V32M-76.2 37H76.2" fill="none"
+          stroke="#b59a64" stroke-width="10" stroke-dasharray="6 6.7"/>
+    <path d="M-79 -148H28V-100H78V27H-79Z" fill="url(#metal)" stroke="#f7f3e8" stroke-width="1"/>
+    <circle cx="-70" cy="18" r="2.2" fill="#333"/>
+    <rect x="46" y="-148" width="27" height="27" fill="#ba9a56"/>
+    <circle cx="59.5" cy="-134.5" r="11" fill="#ded9c8"/>
+    <circle cx="59.5" cy="-134.5" r="5" fill="#caa760"/>
+    <rect x="-44.7" y="137" width="89.4" height="77.24" rx="3" fill="url(#metal)"/>
+    <path d="M-27 137V148H-13V137 M13 137V148H27V137" fill="#26292a"/>
+    <path d="M-44 210H44" stroke="#f9f6f1" stroke-width="2"/>
+    <g>
+      <use xlink:href="#cap" transform="translate(-43 120) rotate(-180) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-89 163)"/>
+      <use xlink:href="#cap" transform="translate(-118 106) rotate(-90)"/>
+      <use xlink:href="#cap" transform="translate(91 80) rotate(-180)"/>
+      <use xlink:href="#cap" transform="translate(112 136)"/>
+      <use xlink:href="#cap" transform="translate(112 156)"/>
+      <use xlink:href="#cap" transform="translate(-109 -139.2) rotate(-90) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-130 -142) rotate(-90)"/>
+      <use xlink:href="#cap" transform="translate(-114.5 -116.7) rotate(-180) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(133 -143) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-132 -66.2) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-123 -84.5)"/>
+      <use xlink:href="#cap" transform="translate(-140.5 4) rotate(-180) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-142 67) rotate(-90) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-53.75 -164) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(-29.5 -187.25) rotate(-90) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(57 -183.5) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(57 -167.5) scale(.83)"/>
+      <use xlink:href="#cap" transform="translate(80 -175.5) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-38 89.75) rotate(-180) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(20 113) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-97.2 60) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-82.4 60) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-43 104.5) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(71 136) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(71 105) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(129.25 -90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-6 -175.25) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(14 -209.7) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(6.35 59.9) rotate(90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-112 67) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-127 67) rotate(-90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-63.5 168) rotate(90) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-73 98) scale(.83)"/>
+      <use xlink:href="#res" transform="translate(-107.35 -68.2) rotate(-180) scale(.63)"/>
+      <use xlink:href="#switch" transform="translate(125 22)"/>
+      <use xlink:href="#switch" transform="translate(-141 142) rotate(45)"/>
+      <use xlink:href="#chip" transform="translate(-127 -37) rotate(-180)"/>
+      <use xlink:href="#chip" transform="translate(-86 130) rotate(90)"/>
+      <use xlink:href="#chip" transform="translate(95 108) scale(0.7 1)"/>
+      <use xlink:href="#chip" transform="translate(-5.8 101.5) rotate(90) scale(0.6 1)"/>
+      <use xlink:href="#chip" transform="translate(-56.5 -187) scale(1 .83)"/>
+      <use xlink:href="#chip" transform="translate(24 -179.5) rotate(-90)"/>
+      <rect x="114" y="-131" width="40" height="27" rx="2" fill="#aeada8"/>
+      <rect x="-153" y="16" width="24" height="24" rx="2" fill="#d4d1c5"/>
+      <circle cx="-141" cy="28" r="8" fill="#b4b3b1"/>
+      <rect x="113" y="96" width="21" height="30" rx="2" fill="#444949"/>
+    </g>
+    <g font-size="11.2" text-anchor="middle" font-weight="bold" fill="#e9e6de">
+      <text transform="translate(-136.69 -104.89) rotate(37.5)" y="4">SDA</text>
+      <text transform="translate(-146.12 -91.31) rotate(32)" y="4">SCL</text>
+      <text transform="translate(152.13 80.89) rotate(28)" y="4">VCC</text>
+      <text transform="translate(-154.2 -76.88) rotate(26.5)" y="4">GND</text>
+      <text transform="translate(159.75 64.54) rotate(22)" y="4">GND</text>
+      <text transform="translate(-160.86 -61.75) rotate(21)" y="4">3V4</text>
+      <text transform="translate(165.63 47.49) rotate(16)" y="4">DIN</text>
+      <text transform="translate(-169.79 -47.09) rotate(15.5)" y="4">S+</text>
+      <text transform="translate(-173.52 -30.6) rotate(10)" y="4">S-</text>
+      <text transform="translate(169.68 29.92) rotate(10)" y="4">CLK</text>
+      <text transform="translate(-147 110)" y="4">PTT</text>
+      <text transform="translate(-111 -103.2)" y="4">RST</text>
+      <text transform="translate(125 44)" y="4">BOOT</text>
+      <text transform="translate(126 -3.5)" y="4">DEBUG</text>
+      <text transform="translate(-169.68 29.92) rotate(-10)" y="4">LED</text>
+      <text transform="translate(173.52 -30.6) rotate(-10)" y="4">CS</text>
+      <text transform="translate(-165.63 47.49) rotate(-16)" y="4">PTT</text>
+      <text transform="translate(169.37 -48.57) rotate(-16)" y="4">DC</text>
+      <text transform="translate(-163.37 66.01) rotate(-22)" y="4">B-</text>
+      <text transform="translate(159.75 -64.54) rotate(-22)" y="4">RST</text>
+      <text transform="translate(-155.58 82.72) rotate(-28)" y="4">B+</text>
+      <text transform="translate(155.58 -82.72) rotate(-28)" y="4">BL</text>
+    </g>
+    <use xlink:href="#j7" x="126" y="-44"/>
+    <rect x="106" y="-80" width="40" height="70.5" rx="12" fill="none" stroke="#ff8157" stroke-width="1.9"/>
+  </g>
+  <text x="267" y="568" text-anchor="middle" font-size="21" font-weight="bold" fill="#454845">USB-C</text>
+  <!-- Enlarged J7. Two holes above the first pair of contacts. -->
+  <path d="M418 212L450 164" stroke="#be5838" stroke-width="2.5"/>
+  <circle cx="478" cy="94" r="76" fill="#292e2f" stroke="#be5838" stroke-width="2.5"/>
+  <use xlink:href="#j7" transform="translate(478 94) scale(2)"/>
+  <text x="431" y="76" font-size="23" font-weight="bold" fill="#fff4e0">6</text>
+  <path d="M447 68.6H455M555 94H600" stroke="#d05c34" stroke-width="2.5"/>
+  <!-- The eight leads follow the physical pad order, top to bottom. -->
+  <g stroke="#786442" stroke-width="2.2" fill="none">
+    <path d="M471.0 191.5L550 146H600"/>
+    <path d="M481.3 213.4L556 198H600"/>
+    <path d="M489.1 236.3L564 250H600"/>
+    <path d="M494.6 259.9L569 302H600"/>
+    <path d="M494.6 340.1L569 354H600"/>
+    <path d="M489.1 363.7L564 406H600"/>
+    <path d="M481.3 386.6L556 458H600"/>
+    <path d="M471.0 408.5L550 510H600"/>
+  </g>
+  <g fill="#363b39">
+    <g font-size="19" font-weight="bold" letter-spacing="1.2">
+      <text x="622" y="45">SPUTNIK B.3</text>
+      <text x="854" y="45">GPIO</text>
+      <text x="954" y="45">E-PAPER</text>
+    </g>
+    <rect x="600" y="68" width="471" height="52" rx="5" fill="#f4dfd0"/>
+    <path d="M600 172H1071 M600 224H1071 M600 276H1071 M600 328H1071 M600 380H1071
+             M600 432H1071 M600 484H1071 M600 536H1071" stroke="#d8d1c3"/>
+    <g font-size="23">
+      <g transform="translate(0 102)" fill="#a13c20">
+        <text x="622" font-size="21" font-weight="bold">J7.6</text><text x="710" font-weight="bold">DEBUG</text>
+        <text x="879" text-anchor="middle">44</text><text x="954" font-weight="bold">BUSY</text>
+      </g>
+      <g transform="translate(0 154)">
+        <text x="622" font-size="21" fill="#676962">TP1</text><text x="710" font-weight="bold">BL</text>
+        <text x="879" text-anchor="middle">48</text><text x="954" font-weight="bold">PWR</text>
+      </g>
+      <g transform="translate(0 206)">
+        <text x="622" font-size="21" fill="#676962">TP2</text><text x="710" font-weight="bold">RST</text>
+        <text x="879" text-anchor="middle">47</text><text x="954" font-weight="bold">RST</text>
+      </g>
+      <g transform="translate(0 258)">
+        <text x="622" font-size="21" fill="#676962">TP3</text><text x="710" font-weight="bold">DC</text>
+        <text x="879" text-anchor="middle">21</text><text x="954" font-weight="bold">DC</text>
+      </g>
+      <g transform="translate(0 310)">
+        <text x="622" font-size="21" fill="#676962">TP4</text><text x="710" font-weight="bold">CS</text>
+        <text x="879" text-anchor="middle">14</text><text x="954" font-weight="bold">CS</text>
+      </g>
+      <g transform="translate(0 362)">
+        <text x="622" font-size="21" fill="#676962">TP5</text><text x="710" font-weight="bold">CLK</text>
+        <text x="879" text-anchor="middle">13</text><text x="954" font-weight="bold">CLK</text>
+      </g>
+      <g transform="translate(0 414)">
+        <text x="622" font-size="21" fill="#676962">TP6</text><text x="710" font-weight="bold">DIN</text>
+        <text x="879" text-anchor="middle">12</text><text x="954" font-weight="bold">DIN</text>
+      </g>
+      <g transform="translate(0 466)">
+        <text x="622" font-size="21" fill="#676962">TP7</text><text x="710" font-weight="bold">GND</text>
+        <text x="879" text-anchor="middle">—</text><text x="954" font-weight="bold">GND</text>
+      </g>
+      <g transform="translate(0 518)">
+        <text x="622" font-size="21" fill="#676962">TP8</text><text x="710" font-weight="bold">VCC</text>
+        <text x="879" text-anchor="middle">—</text><text x="954" font-weight="bold">VCC</text>
+      </g>
+    </g>
+  </g>
+</svg>
