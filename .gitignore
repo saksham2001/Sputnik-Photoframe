@@ -1,9 +1,11 @@
 .DS_Store
 __pycache__/
 .venv/
-firmware/gallery.h
-firmware/wifi_private.h
+gallery.h
+wifi_private.h
+.frame-key
+build/
+*.o
 *.bin
 *.elf
-.frame-key
 /previews/
