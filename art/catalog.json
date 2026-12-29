@@ -1,0 +1,52 @@
+{
+  "01-starry-night.png": {
+    "title": "The Starry Night",
+    "artist": "Vincent van Gogh",
+    "url": "https://www.moma.org/collection/works/79802"
+  },
+  "02-almond-blossom.png": {
+    "title": "Almond Blossom",
+    "artist": "Vincent van Gogh",
+    "url": "https://www.vangoghmuseum.nl/en/collection/s0176V1962"
+  },
+  "03-mona-lisa.png": {
+    "title": "Mona Lisa",
+    "artist": "Leonardo da Vinci",
+    "url": "https://collections.louvre.fr/en/ark:/53355/cl010062370"
+  },
+  "04-far-shore.png": {
+    "title": "Far Shore",
+    "artist": "Sputnik Originals",
+    "url": "https://github.com/saksham2001/Sputnik-Photoframe#artwork"
+  },
+  "05-pearl-earring.png": {
+    "title": "Girl with a Pearl Earring",
+    "artist": "Johannes Vermeer",
+    "url": "https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring"
+  },
+  "06-caldera.png": {
+    "title": "Caldera",
+    "artist": "Sputnik Originals",
+    "url": "https://github.com/saksham2001/Sputnik-Photoframe#artwork"
+  },
+  "07-sunflowers.png": {
+    "title": "Sunflowers",
+    "artist": "Vincent van Gogh",
+    "url": "https://www.vangoghmuseum.nl/en/collection/s0031V1962"
+  },
+  "08-poppies.png": {
+    "title": "Poppies",
+    "artist": "Sputnik Originals",
+    "url": "https://github.com/saksham2001/Sputnik-Photoframe#artwork"
+  },
+  "09-great-wave.png": {
+    "title": "The Great Wave off Kanagawa",
+    "artist": "Katsushika Hokusai",
+    "url": "https://www.metmuseum.org/art/collection/search/45434"
+  },
+  "10-rooftops.png": {
+    "title": "Rooftops",
+    "artist": "Sputnik Originals",
+    "url": "https://github.com/saksham2001/Sputnik-Photoframe#artwork"
+  }
+}

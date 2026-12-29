@@ -1,6 +1,8 @@
 """Build an offline Sputnik slideshow for the 240 × 240 Waveshare E6 module."""
 
 import argparse
+import json
+import secrets
 import subprocess
 from pathlib import Path
 
@@ -10,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 BOARD = ("esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=default,FlashSize=16M,"
          "PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,EraseFlash=none")
 SIZE = 240
-MAX_IMAGES = 80  # Leave room for the sketch in the 3 MiB app partition.
+MAX_IMAGES = 64  # Leave room for Wi-Fi and the web server in the 3 MiB app partition.
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
 
 # The controller skips code 4. Keep Pillow's palette indices separate.
@@ -51,7 +53,37 @@ def pack(image):
     return bytes((CODES[left] << 4) | CODES[right] for left, right in zip(pixels, pixels))
 
 
-def build(paths, header, rotation=0, preview=None, minutes=360):
+def catalog(images):
+    """Keep captions in playback order, including mixed folders and individual files."""
+    folders = {}
+    works = []
+    for image in images:
+        path = image.parent / "catalog.json"
+        if path not in folders:
+            folders[path] = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+        entry = folders[path].get(image.name, {})
+        url = entry.get("url", "")
+        if url and not url.startswith("https://"):
+            raise ValueError(f"expected an HTTPS link for {image.name}")
+        works.append(dict(title=entry.get("title", image.stem), artist=entry.get("artist", ""), url=url))
+    # Safe to embed in a script even if filenames contain HTML.
+    return json.dumps(works, separators=(",", ":")).translate(
+        {ord(c): f"\\u{ord(c):04x}" for c in "<>&"}
+    )
+
+
+def setup_key(path):
+    """Reuse this checkout's private AP key across gallery updates."""
+    if not path.exists():
+        path.touch(mode=0o600, exist_ok=False)
+        path.write_text(secrets.token_hex(6) + "\n", encoding="ascii")
+    key = path.read_text(encoding="ascii").strip()
+    if not (12 <= len(key) <= 63 and key.isalnum()):
+        raise ValueError(f"{path} must contain 12–63 ASCII letters or digits")
+    return key
+
+
+def build(paths, header, rotation=0, preview=None, minutes=5):
     if not 5 <= minutes <= 1380:
         raise ValueError("choose a refresh interval of 5–1380 minutes")
     images = sources(paths)
@@ -68,8 +100,12 @@ def build(paths, header, rotation=0, preview=None, minutes=360):
             frame.convert("RGB").save(preview / f"frame-{i:02}.png")
 
     header.parent.mkdir(parents=True, exist_ok=True)
+    works = catalog(images)
+    key = setup_key(header.parent / ".frame-key")
     with header.open("w", encoding="ascii") as out:
         out.write("#pragma once\n")
+        out.write(f"const char kWorks[] PROGMEM = {json.dumps(works)};\n")
+        out.write(f'constexpr char kSetupKey[] = "{key}";\n')
         out.write(f"constexpr int kIntervalMinutes = {minutes};\n")
         out.write(f"static const uint8_t gallery[][{SIZE * SIZE // 2}] PROGMEM = {{\n")
         for data in frames:
@@ -89,8 +125,8 @@ def main():
                         help="clockwise rotation in degrees")
     parser.add_argument("--preview", type=Path, metavar="DIR",
                         help="write numbered 240 × 240 PNG previews")
-    parser.add_argument("--minutes", type=int, default=360,
-                        help="minutes between frames, 5–1380 (default 360)")
+    parser.add_argument("--minutes", type=int, default=5,
+                        help="initial interval, 5–1380 minutes (default 5). Saved web settings take priority.")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--build", action="store_true", help="compile for Sputnik with Arduino CLI")
     action.add_argument("--flash", metavar="PORT", help="compile and upload to this USB port")
@@ -100,6 +136,7 @@ def main():
     except (OSError, ValueError, Image.DecompressionBombError) as error:
         parser.error(str(error))
     print(f"Packed {count} images into firmware/gallery.h", flush=True)
+    print("Setup Wi-Fi password is in firmware/.frame-key", flush=True)
     if args.build or args.flash:
         command = ["arduino-cli", "compile", "--fqbn", BOARD]
         if args.flash:

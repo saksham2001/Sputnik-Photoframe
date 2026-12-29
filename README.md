@@ -4,9 +4,23 @@
 
 A miniature wall frame for **Sputnik Rev B.3** and the [Waveshare 1.54″ Spectra 6 module, SKU 35486](https://docs.waveshare.com/1.54inch_e-Paper_E). The **86 × 112 mm** frame sits **12.8 mm** off the wall, including the raised moulding. The 27 mm square picture sits 10 mm above centre, leaving a wider lower margin for the electronics.
 
-Four [original prints](art/) rotate every six hours, entirely offline. The E6 holds each picture with the display powered down. Sputnik sleeps on battery and stays programmable on USB-C.
+[Ten works](#artwork) rotate every five minutes by default. Each lives in flash as a 28,800-byte print. The E6 holds the picture with its driver off. Playback works offline on USB-C or battery.
 
 ![Three finishes showing poppies, a seaside village and a cat on a rooftop](renders/trio.webp)
+
+## Change the interval
+
+<img src="renders/settings.png" width="220" align="right" alt="Sputnik gallery with The Starry Night, artist, museum link and interval controls">
+
+1. With the picture steady, tap **PTT** on Sputnik. Keep the external antenna attached.
+2. Join **Sputnik Frame** with the private password in `firmware/.frame-key` on the computer used to flash it. Stay connected if your phone warns that the network has no internet.
+3. Open [192.168.4.1](http://192.168.4.1/). Swipe through the gallery, choose **5–1380 minutes** and tap **Save & sleep**.
+
+Browsing leaves the panel alone. Museum links need internet access. Wi-Fi switches off after saving or after three minutes. The interval survives power loss. For access inside the frame, a momentary switch between the **PTT** and **GND** pads duplicates the onboard button.
+
+The ESP32 enters deep sleep between pictures, including on USB. The settings page is offline during sleep. The next change is timed from the start of the last one. Away from a computer, it also uses light sleep while waiting for the display. A shorter interval can trigger a change when settings close if the new deadline has passed.
+
+<br clear="right">
 
 ## Print
 
@@ -50,22 +64,35 @@ python3 gallery.py --build --preview previews
 arduino-cli board list
 ```
 
-Replace the example port with Sputnik’s USB port. Flashing replaces the current firmware.
+Replace the example port with Sputnik’s USB port. Flashing replaces the current firmware. If the board is asleep, hold **PTT** while connecting power to keep it awake for programming. If needed, hold **BOOT** instead while connecting USB to enter the bootloader.
 
 ```sh
 python3 gallery.py --flash /dev/cu.usbmodem101
 ```
 
-For your own photos, preview the crop, then flash. This example rotates hourly.
+For your own photos, preview the crop, then flash. This example sets a one-hour default. A saved web setting takes priority.
 
 ```sh
 python3 gallery.py --preview previews ~/Pictures/Frame
 python3 gallery.py --minutes 60 --flash /dev/cu.usbmodem101 ~/Pictures/Frame
 ```
 
-[gallery.py](gallery.py) accepts 1–80 files in playback order or a folder sorted by filename. It centre-crops to 240 × 240 and dithers to six inks. Use `--rotate 90`, `180` or `270` clockwise. Set `--minutes` from 5 to 1380. A cold start returns to picture one.
+[gallery.py](gallery.py) accepts 1–64 files in playback order or a folder sorted by filename. It centre-crops to 240 × 240 and dithers to six inks. Use `--rotate 90`, `180` or `270` clockwise. A cold start returns to picture one. An optional [catalog.json](art/catalog.json) beside the images supplies titles, artists and HTTPS links. Otherwise the page uses filenames. Keep the generated key and firmware binary private.
 
-**Test before closing.** Unplug USB, connect the display, then restore power. The panel flashes for about 27 seconds. The first print should show the red sun above the mountain. USB serial reports the result at 115200 baud. The [driver](firmware/firmware.ino) expects BUSY to go low, then high, as in [Waveshare’s example](https://github.com/waveshareteam/1.54inch_e-Paper_E/blob/c47e06cfe0e156e765216183837ad49ad8538c02/example/ESP32-S3/EPD_1in54e.cpp). After a timeout, it powers down and retries at the next interval. Allow at least three minutes between manual refreshes, including resets.
+**Test before closing.** Unplug USB, connect the display, then restore power. The panel flashes for about 27 seconds. The first print is *The Starry Night*. USB serial reports the result at 115200 baud, then disappears during deep sleep. Use [an observer that leaves reset alone](https://github.com/espressif/esp-idf/issues/8889) such as ESP-IDF Monitor with `--no-reset`. A serial reset restarts the gallery. The [driver](firmware/firmware.ino) expects BUSY to go low, then high, as in [Waveshare’s example](https://github.com/waveshareteam/1.54inch_e-Paper_E/blob/c47e06cfe0e156e765216183837ad49ad8538c02/example/ESP32-S3/EPD_1in54e.cpp). After a timeout, it powers down and retries at the next interval. Allow at least three minutes between manual refreshes, including resets.
+
+## Artwork
+
+The gallery pairs four original six-ink prints with six public-domain works cropped for the square panel. *Far Shore* uses the red sun and sailboat shown above. *Poppies*, *Caldera* and *Rooftops* explore flowers, architecture and silhouettes.
+
+| Print | Artist | Image source |
+| --- | --- | --- |
+| [The Starry Night](https://www.moma.org/collection/works/79802) | Vincent van Gogh | [Commons](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg) |
+| [Almond Blossom](https://www.vangoghmuseum.nl/en/collection/s0176V1962) | Vincent van Gogh | [Commons](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg) |
+| [Mona Lisa](https://collections.louvre.fr/en/ark:/53355/cl010062370) | Leonardo da Vinci | [Commons](https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg) |
+| [Girl with a Pearl Earring](https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring) | Johannes Vermeer | [Commons](https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg) |
+| [Sunflowers](https://www.vangoghmuseum.nl/en/collection/s0031V1962) | Vincent van Gogh | [Commons](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Sunflowers_-_VGM_F458.jpg) |
+| [The Great Wave off Kanagawa](https://www.metmuseum.org/art/collection/search/45434) | Katsushika Hokusai | [Commons](https://commons.wikimedia.org/wiki/File:Great_Wave_off_Kanagawa2.jpg) |
 
 ## Assemble and hang
 
@@ -79,4 +106,4 @@ Use low-profile M2 screws. Test the 1.65 mm pilots on scrap and form the threads
 4. **Front** · Rest the mat bevels up on its six supports, wider margin at the bottom. Check the image alignment and make sure the mat clears the glass. Fit the moulding and fasten from behind with **four M2 × 10 mm** screws with heads up to Ø4 × 1.3 mm.
 5. **Wall** · Use a suitable wall screw with a 3 mm shank and 7 mm head. Leave about 2.8 mm under the head and lower the frame 10 mm onto the slot.
 
-**Prototype status** · The firmware compiles and the three print meshes are watertight. The fit checks use a 1.6 mm display carrier and estimated connector dimensions. The renders simplify the electronics. Check physical fit, panel orientation and battery runtime on the bench.
+**Prototype status** · The display has completed a full refresh on Rev B.3 and the three print meshes are watertight. The fit checks use a 1.6 mm display carrier and estimated connector dimensions. The renders simplify the electronics. Check physical fit, panel orientation and battery runtime on the bench.

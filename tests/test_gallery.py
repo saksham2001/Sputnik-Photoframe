@@ -1,3 +1,4 @@
+import json
 import re
 import tempfile
 import unittest
@@ -80,4 +81,40 @@ class GalleryTests(unittest.TestCase):
         self.assertEqual(gallery.sources([first, self.root]),
                          [first, self.root / "a.png", first])
         with self.assertRaises(ValueError):
-            gallery.sources([first] * 81)
+            gallery.sources([first] * (gallery.MAX_IMAGES + 1))
+
+    def test_bundled_catalog(self):
+        folder = gallery.ROOT / "art"
+        images = gallery.sources([folder])
+        captions = json.loads((folder / "catalog.json").read_text())
+        self.assertEqual({i.name for i in images}, set(captions))
+        works = json.loads(gallery.catalog(images))
+        for image, entry in zip(images, works):
+            self.assertEqual(entry, captions[image.name])
+            self.assertTrue(entry["artist"] and entry["url"].startswith("https://"))
+            with Image.open(image) as src:
+                self.assertEqual(src.size, (240, 240))
+                self.assertEqual(gallery.convert(image).convert("RGB").tobytes(),
+                                 src.convert("RGB").tobytes())
+
+    def test_custom_catalog_in_playback_order(self):
+        path = self.root / "catalog.json"
+        info = {"title": "</script><em>Å & B", "artist": "Anna", "url": "https://example.org"}
+        path.write_text(json.dumps({"b.png": info}))
+        result = gallery.catalog([self.root / "b.png", self.root / "a.png"])
+        self.assertNotIn("<", result)
+        self.assertEqual(json.loads(result), [info, {"title": "a", "artist": "", "url": ""}])
+        path.write_text(json.dumps({"b.png": {"url": "javascript:alert(1)"}}))
+        with self.assertRaises(ValueError):
+            gallery.catalog([self.root / "b.png"])
+
+    def test_default_interval_and_private_key(self):
+        path = self.root / "art.png"
+        Image.new("RGB", (240, 240), "yellow").save(path)
+        header = self.root / "gallery.h"
+        gallery.build([path], header)
+        key = (self.root / ".frame-key").read_text().strip()
+        self.assertRegex(key, r"^[0-9a-f]{12}$")
+        self.assertIn("kIntervalMinutes = 5;", header.read_text())
+        gallery.build([path], header, minutes=60)
+        self.assertIn(f'kSetupKey[] = "{key}";', header.read_text())
