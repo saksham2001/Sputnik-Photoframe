@@ -28,6 +28,19 @@ The gallery closes after five minutes. Saved artwork, rotation and interval surv
 
 The ESP32 uses deep sleep between pictures on both USB and battery. It keeps Wi-Fi off during normal playback and times changes from the start of the previous refresh. Away from a computer it also uses light sleep while waiting for the display.
 
+### Status light
+
+| D1 | What it means |
+| --- | --- |
+| White flash | Power on |
+| Violet → cyan | Connecting or setting up Wi-Fi → gallery open |
+| Blue | Changing the picture. On battery it goes dark once the panel starts refreshing. |
+| Green flash | Refresh finished on external power |
+| Dim amber | Initial battery charge confirmed. USB alone stays dark between updates. |
+| Red flash | The connection or display update failed |
+
+The [BQ24074](https://www.ti.com/lit/ds/symlink/bq24074.pdf#page=28) can pulse its status pins without a battery. Sputnik checks both signals and the battery voltage for two seconds before latching amber. Charge completion or unplugging wakes the controller to clear it. Subsequent top-offs may leave the light off.
+
 ## Print
 
 Print all four parts from the same revision at 100% in the supplied orientation. Start with a 0.4 mm nozzle, 0.16 mm layers and four walls.

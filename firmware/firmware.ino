@@ -9,7 +9,7 @@
 #include "settings.h"
 
 static_assert(kBytes == panel::kFrameBytes);
-constexpr gpio_num_t kPtt = GPIO_NUM_8;
+using indicator::kPtt;
 constexpr int64_t kSecond = 1000000;
 
 HWCDC usb;
@@ -22,24 +22,29 @@ RTC_DATA_ATTR int64_t lastStart = -1;
 void setup() {
   const auto wake = esp_sleep_get_wakeup_cause();
   const bool cold = wake == ESP_SLEEP_WAKEUP_UNDEFINED;
-  panel::begin(cold);
-  rtc_gpio_deinit(kPtt);
-  pinMode(kPtt, INPUT_PULLUP);
+  const bool pressed = indicator::buttonWake(wake);
+  panel::begin();
+  indicator::begin(wake);
   usb.begin(115200);
   if (!rotation.minutes) loadRotation(rotation);
 
   // A tap opens the gallery. Hold for three seconds to replace the network.
-  if (wake == ESP_SLEEP_WAKEUP_EXT1 || (cold && digitalRead(kPtt) == LOW)) {
+  if (pressed || (cold && digitalRead(kPtt) == LOW)) {
+    indicator::show(indicator::Setup);
     const uint32_t start = millis();
     while (digitalRead(kPtt) == LOW && millis() - start < 3000) delay(10);
     if (connectFrame(millis() - start >= 3000)) {
       const auto address = WiFi.localIP();
       usb.printf("Home Wi-Fi http://%s/\r\n", address.toString().c_str());
       if (MDNS.begin("sputnik")) MDNS.addService("http", "tcp", 80);
+      indicator::show(indicator::Gallery);
       serveGallery(rotation, current, queued, address);
       MDNS.end();
+    } else {
+      indicator::flash(indicator::Error, 500);
     }
     WiFi.mode(WIFI_OFF);
+    indicator::show(indicator::Off);
   }
   usb.printf("Frame %u, interval %u min\r\n", current, rotation.minutes);
 }
@@ -63,21 +68,18 @@ void advance() {
     queued = 0;
     return;  // E-paper holds a single selected painting without a refresh.
   }
+  indicator::show(indicator::Updating);
   const bool ok = panel::showImage(next < kFirstAdded ? gallery[next - 1] : record->pixels);
   if (ok) {
     current = next;
     queued = 0;
+    if (indicator::powered()) indicator::flash(indicator::Success, 180);
+    else indicator::show(indicator::Off);
+  } else {
+    indicator::flash(indicator::Error, 500);
   }
   usb.printf("Frame %u %s, %lu ms\r\n", next,
              ok ? "displayed" : "failed, check SPI, BUSY and PWR", millis() - started);
-}
-
-bool armButton() {
-  // A jammed plunger cannot repeatedly wake the board.
-  if (digitalRead(kPtt) == LOW) return false;
-  rtc_gpio_pulldown_dis(kPtt);
-  rtc_gpio_pullup_en(kPtt);
-  return esp_sleep_enable_ext1_wakeup_io(1ULL << kPtt, ESP_EXT1_WAKEUP_ANY_LOW) == ESP_OK;
 }
 
 void loop() {
@@ -90,7 +92,10 @@ void loop() {
   }
 
   const int64_t deadline = lastStart + interval;
-  const bool armed = armButton();
+  // Charge confirmation can span the next deadline if PTT was pressed late.
+  const bool active = indicator::charging();
+  if (deadline <= int64_t(esp_rtc_get_time_us())) return;
+  const bool armed = indicator::armSleep(active);
   if (usb.isPlugged()) {
     const int64_t remaining = deadline - int64_t(esp_rtc_get_time_us());
     usb.printf("Deep sleep %lld s, PTT %s\r\n", remaining / kSecond, armed ? "armed" : "off");
@@ -98,9 +103,10 @@ void loop() {
     delay(100);
   }
   const int64_t sleepUs = deadline - int64_t(esp_rtc_get_time_us());
-  if (sleepUs <= 0) return;
-  if (esp_sleep_enable_timer_wakeup(sleepUs) != ESP_OK) {
-    delay(1000);
+  if (sleepUs <= 0 || esp_sleep_enable_timer_wakeup(sleepUs) != ESP_OK) {
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    indicator::show(indicator::Off);
+    if (sleepUs > 0) delay(1000);
     return;
   }
   panel::holdForSleep();

@@ -6,6 +6,8 @@
 #include <driver/gpio.h>
 #include <esp_sleep.h>
 
+#include "indicator.h"
+
 // Sputnik Rev B.3 with Waveshare 1.54" E6 (35486), two pixels per byte.
 namespace panel {
 constexpr size_t kFrameBytes = 240 * 240 / 2;
@@ -13,8 +15,8 @@ constexpr gpio_num_t kDin = GPIO_NUM_12, kClock = GPIO_NUM_13;
 constexpr gpio_num_t kCs = GPIO_NUM_14, kDc = GPIO_NUM_21, kReset = GPIO_NUM_47;
 constexpr gpio_num_t kPower = GPIO_NUM_48;  // BL pad drives the module's PWR enable.
 constexpr gpio_num_t kBusy = GPIO_NUM_38;   // WROOM-1U pad 31. Leaves J7 free.
-constexpr gpio_num_t kAmpEnable = GPIO_NUM_7, kMicClock = GPIO_NUM_2, kLed = GPIO_NUM_18;
-constexpr gpio_num_t kQuietPins[] = {kPower, kAmpEnable, kMicClock, kLed, kReset,
+constexpr gpio_num_t kAmpEnable = GPIO_NUM_7, kMicClock = GPIO_NUM_2;
+constexpr gpio_num_t kQuietPins[] = {kPower, kAmpEnable, kMicClock, indicator::kLed, kReset,
                                      kCs, kDc, kClock, kDin};
 
 // The E6 drives BUSY high on completion. Use a backup timer in case it never does.
@@ -90,6 +92,7 @@ bool refresh(const uint8_t *pixels) {
   delay(10);
   // The module drives BUSY low during refresh. A stuck-high input must fail too.
   if (!waitBusy(LOW, 2000)) return false;
+  if (!indicator::powered()) indicator::show(indicator::Off);
   constexpr uint32_t timeout = 90000;
   const uint32_t started = millis();
   panelSleep(timeout - 1000, true);
@@ -129,15 +132,10 @@ bool showImage(const uint8_t *pixels) {
   return ok;
 }
 
-void begin(bool coldStart) {
+void begin() {
   quietOutputs();
   for (auto pin : kQuietPins) gpio_hold_dis(pin);
   gpio_deep_sleep_hold_dis();
-  if (coldStart) {
-    rgbLedWrite(kLed, 0, 0, 0);
-    pinMode(kLed, OUTPUT);
-    digitalWrite(kLed, LOW);
-  }
   pinMode(kBusy, INPUT);
 }
 
