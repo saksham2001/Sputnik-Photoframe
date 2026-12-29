@@ -2,8 +2,8 @@
      width="1100" height="586" viewBox="0 0 1100 586"
      font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">Sputnik Rev B.3 to Waveshare 35486</title>
-  <desc id="desc">Component side with USB-C down. Connect BUSY to the upper-left gold pad of J7
-    under the two alignment holes. Connect the other eight wires to the two groups of pads
+  <desc id="desc">Component side with USB-C down. Connect BUSY to ESP32 module pad 31 (GPIO38),
+    fifth up the module’s right edge. Connect the other eight wires to the two groups of pads
     along the right edge, starting with PWR at BL.</desc>
   <defs>
     <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".25">
@@ -47,7 +47,6 @@
         <circle cx="-6.35" cy="12.7" r="3.937"/><circle cx="6.35" cy="12.7" r="3.937"/>
       </g>
       <path d="M6.35 19.05H12.7V12.7" fill="none" stroke="#d1cfc6" stroke-width="1.4"/>
-      <circle cx="-6.35" cy="-12.7" r="5.45" stroke="#ff8157" stroke-width="1.7" fill="none"/>
     </g>
   </defs>
   <rect width="1100" height="586" fill="#f9f5ec"/>
@@ -78,7 +77,7 @@
       <use xlink:href="#tp" transform="translate(177.47 94.36) rotate(118)"/>
     </g>
     <!-- ESP32-S3-WROOM-1U and USB-C -->
-    <path d="M-90 -148V32M90 -148V32M-76.2 37H76.2" fill="none"
+    <path d="M-90 -145.1V26M90 -145.1V26M-72.85 35.5H72.85" fill="none"
           stroke="#b59a64" stroke-width="10" stroke-dasharray="6 6.7"/>
     <path d="M-79 -148H28V-100H78V27H-79Z" fill="url(#metal)" stroke="#f7f3e8" stroke-width="1"/>
     <circle cx="-70" cy="18" r="2.2" fill="#333"/>
@@ -162,15 +161,26 @@
       <text transform="translate(155.58 -82.72) rotate(-28)" y="4">BL</text>
     </g>
     <use xlink:href="#j7" x="126" y="-44"/>
-    <rect x="106" y="-80" width="40" height="70.5" rx="12" fill="none" stroke="#ff8157" stroke-width="1.9"/>
+    <rect x="84" y="-31.3" width="12" height="7" fill="#ffb146"/>
+    <circle cx="90" cy="-27.8" r="9.3" fill="none" stroke="#ff8157" stroke-width="2.6"/>
   </g>
   <text x="267" y="568" text-anchor="middle" font-size="21" font-weight="bold" fill="#454845">USB-C</text>
-  <!-- Enlarged J7. Two holes above the first pair of contacts. -->
-  <path d="M418 212L450 164" stroke="#be5838" stroke-width="2.5"/>
+  <!-- Lower right corner of U1. Count the five side pads from the bottom up. -->
+  <path d="M376 269.42H380V169L412 132" fill="none" stroke="#ef7747" stroke-width="2.5"/>
   <circle cx="478" cy="94" r="76" fill="#292e2f" stroke="#be5838" stroke-width="2.5"/>
-  <use xlink:href="#j7" transform="translate(478 94) scale(2)"/>
-  <text x="431" y="76" font-size="23" font-weight="bold" fill="#fff4e0">6</text>
-  <path d="M447 68.6H455M555 94H600" stroke="#d05c34" stroke-width="2.5"/>
+  <path d="M434 51H469V138H434Z" fill="url(#metal)" stroke="#f7f3e8"/>
+  <path d="M485 53V145M437 151H464" fill="none" stroke="#c1a36a"
+        stroke-width="16" stroke-dasharray="10 10"/>
+  <rect x="473" y="50" width="24" height="16" rx="3" fill="#ffad49" stroke="#ff7343" stroke-width="2"/>
+  <g font-size="17" font-weight="bold" fill="#f9f5ec">
+    <text x="505" y="64" fill="#ffb35b">31</text>
+    <text x="505" y="84">30</text>
+    <text x="505" y="104">29</text>
+    <text x="505" y="124">28</text>
+    <text x="505" y="144">27</text>
+  </g>
+  <path d="M452 122V65M445 72L452 63L459 72" fill="none" stroke="#a13c20" stroke-width="3"/>
+  <path d="M555 94H600" stroke="#d05c34" stroke-width="2.5"/>
   <!-- The eight leads follow the physical pad order, top to bottom. -->
   <g stroke="#786442" stroke-width="2.2" fill="none">
     <path d="M471.0 191.5L550 146H600"/>
@@ -193,8 +203,8 @@
              M600 432H1071 M600 484H1071 M600 536H1071" stroke="#d8d1c3"/>
     <g font-size="23">
       <g transform="translate(0 102)" fill="#a13c20">
-        <text x="622" font-size="21" font-weight="bold">J7.6</text><text x="710" font-weight="bold">DEBUG</text>
-        <text x="879" text-anchor="middle">44</text><text x="954" font-weight="bold">BUSY</text>
+        <text x="622" font-size="21" font-weight="bold">ESP32</text><text x="710" font-weight="bold">Pad 31</text>
+        <text x="879" text-anchor="middle">38</text><text x="954" font-weight="bold">BUSY</text>
       </g>
       <g transform="translate(0 154)">
         <text x="622" font-size="21" fill="#676962">TP1</text><text x="710" font-weight="bold">BL</text>

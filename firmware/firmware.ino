@@ -17,7 +17,7 @@ static_assert(kImageCount > 0 && sizeof(gallery[0]) == 240 * 240 / 2);
 constexpr gpio_num_t kDin = GPIO_NUM_12, kClock = GPIO_NUM_13;
 constexpr gpio_num_t kCs = GPIO_NUM_14, kDc = GPIO_NUM_21, kReset = GPIO_NUM_47;
 constexpr gpio_num_t kPower = GPIO_NUM_48;  // BL pad drives the module's PWR enable.
-constexpr gpio_num_t kBusy = GPIO_NUM_44;   // J7 pin 6. Keep UART0 unused.
+constexpr gpio_num_t kBusy = GPIO_NUM_38;   // WROOM-1U pad 31. Leaves J7 free.
 constexpr gpio_num_t kPowerGood = GPIO_NUM_10;
 constexpr gpio_num_t kAmpEnable = GPIO_NUM_7, kMicClock = GPIO_NUM_2, kLed = GPIO_NUM_18;
 constexpr gpio_num_t kQuietPins[] = {kPower, kAmpEnable, kMicClock, kLed, kReset,

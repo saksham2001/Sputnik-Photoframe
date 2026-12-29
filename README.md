@@ -33,7 +33,7 @@ Disconnect USB and the battery. Remove the old LCD. Use the **48 × 33 mm driver
 ![Sputnik component side with USB-C down. The diagram identifies all nine connections and enlarges the BUSY pad](renders/wiring.svg)
 
 - **PWR** goes to **BL**. Supply **VCC** separately from Sputnik’s VCC pad (nominal 3.38 V).
-- **BUSY** goes to **J7.6**, the upper-left gold contact below the two alignment holes. Use a fine wire and strain relief. Leave UART adapters disconnected and program through USB-C.
+- **BUSY** goes directly to **GPIO38** on the ESP32-S3-WROOM-1U ([module pad 31](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=10)). With USB-C down, count five pads up from the bottom of the module’s right edge. Use a fine insulated wire and add strain relief. This leaves DEBUG free.
 
 ## Load the gallery
 
