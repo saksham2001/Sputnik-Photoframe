@@ -74,6 +74,12 @@ struct Home {
   char ssid[33], password[64];
 };
 
+#if __has_include("wifi_private.h")
+#include "wifi_private.h"
+#else
+constexpr Home kHome{};
+#endif
+
 bool joinHome(const Home &home) {
   WiFi.setAutoReconnect(false);
   WiFi.begin(home.ssid, home.password);
@@ -126,13 +132,14 @@ bool provision() {
   }
   if (connected) delay(1000);
   server.stop();
-  WiFi.softAPdisconnect(true);
-  return connected;
+  // The caller shuts down Wi-Fi on failure. On success keep only the station.
+  return connected && WiFi.mode(WIFI_STA);
 }
 
 bool connectFrame(bool changeNetwork) {
   WiFi.persistent(false);
   WiFi.setHostname("sputnik");
+  if (kHome.ssid[0]) return joinHome(kHome);
   Home home{};
   Preferences prefs;
   const bool saved = !changeNetwork && prefs.begin("frame", true) &&

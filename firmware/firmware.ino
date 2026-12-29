@@ -28,11 +28,11 @@ void setup() {
   usb.begin(115200);
   if (!rotation.minutes) loadRotation(rotation);
 
-  // A tap opens the gallery. Hold for three seconds to replace the network.
+  // A fixed network skips setup even if the button is held.
   if (pressed || (cold && digitalRead(kPtt) == LOW)) {
     indicator::show(indicator::Setup);
     const uint32_t start = millis();
-    while (digitalRead(kPtt) == LOW && millis() - start < 3000) delay(10);
+    while (!kHome.ssid[0] && digitalRead(kPtt) == LOW && millis() - start < 3000) delay(10);
     if (connectFrame(millis() - start >= 3000)) {
       const auto address = WiFi.localIP();
       usb.printf("Home Wi-Fi http://%s/\r\n", address.toString().c_str());

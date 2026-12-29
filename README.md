@@ -20,6 +20,8 @@ A miniature wall frame for **Sputnik Rev B.3** and the [Waveshare 1.54″ Spectr
 
 **Open the gallery** · Tap PTT whenever the frame is asleep. On the same Wi-Fi, open [sputnik.local](http://sputnik.local/) or the IP shown during setup. Sign in as `frame` with the **Sputnik Frame** key. Use a trusted network that lets devices reach each other. The local page uses HTTP. To change networks, hold PTT for four seconds while the picture is steady and repeat setup.
 
+**Fixed Wi-Fi (optional)** · To skip setup, create a local `firmware/wifi_private.h` before building. Put `constexpr Home kHome{"your-ssid", "your-password"};` in it. PTT connects directly to that network, even on a long press. Use the key in `firmware/.frame-key` for gallery sign-in. Keep the header and build files private. To restore phone setup, remove the header and reflash.
+
 - **+ Add art** opens [16 highlights](art/chicago/catalog.json) from the Art Institute of Chicago. Search the [museum collection](https://api.artic.edu/docs/) by title or artist, or choose a photo. Drag and zoom the square preview, then tap **Add to frame**. Your phone sends only the caption, source ID and six-ink print to Sputnik.
 - **Rotation** lets you choose the lineup. Keep one work selected to hold it without repeated refreshes. Adding or removing a print changes storage immediately. There are 32 spaces beyond the built-in gallery.
 - **Frame** lets you swipe between works, tap **Show next** and set **5–1380 minutes**. **Save & sleep** applies the rotation and turns off Wi-Fi. The chosen work appears at the next scheduled refresh.

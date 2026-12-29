@@ -2,5 +2,8 @@
 __pycache__/
 .venv/
 firmware/gallery.h
+firmware/wifi_private.h
+*.bin
+*.elf
 .frame-key
 /previews/
