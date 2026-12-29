@@ -14,6 +14,12 @@ M2 = 1.65  # Blind pilot diameter. Tune to the filament and screws.
 CORNERS = [(i * 37.5, j * 47.5) for i, j in product((-1, 1), repeat=2)]
 PCB_X, PCB_Y = 7, -29.8
 PCB = [(PCB_X + x, PCB_Y) for x in (-19.6, 19.6)]
+# Rev B.3 SW2 is a top-operated Omron B3U-1000P. All heights reference the wall.
+PTT_X, PTT_Y = PCB_X - 14.1, PCB_Y - 14.2
+SWITCH_TOP = 2.6 + 1.6 + 1.6  # post + PCB + switch
+GAP, STROKE = .25, .50
+CAP_W, CAP_D, PLAY = 5.6, 1.76, .25
+FLANGE_Z = SHOULDER - 1.44
 # The optical centre is 2.76 mm right of the carrier centre with the flex left.
 PANEL = [(x - 2.76, y + ART_Y) for x, y in product((-21.5, 21.5), (-14, 14))]
 
@@ -59,7 +65,20 @@ def moulding():
             strip = [a[i-1], a[i], b[i], b[i-1]]
             faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon(strip, close=True)))
     shape = cq.Solid.makeSolid(cq.Shell.makeShell(faces)).clean()
-    return cq.Workplane(obj=shape).cut(pins(CORNERS, M2, SHOULDER - 1, SHOULDER + 2.7))
+    frame = cq.Workplane(obj=shape).cut(pins(CORNERS, M2, SHOULDER - 1, SHOULDER + 2.7))
+    # Continue the inner bead down to the shoulder to guide the key on four sides.
+    guide = slab(9, 2.2, SHOULDER, 11.8, PTT_X, PTT_Y + .5)
+    slot = slab(CAP_W + 2 * PLAY, CAP_D + 2 * PLAY, 8, 14, PTT_X, PTT_Y)
+    return frame.union(guide).cut(slot)
+
+
+def button():
+    # Flat-sided so the cap cannot rotate. The outer bevel follows the moulding.
+    cap = slab(CAP_W, CAP_D, SHOULDER, 12.72, PTT_X, PTT_Y)
+    cap = cap.faces(">Z").edges("<Y").chamfer(.64)
+    flange = slab(12.8, CAP_D, FLANGE_Z, SHOULDER, PTT_X, PTT_Y)
+    nose = slab(1.8, CAP_D, SWITCH_TOP + GAP, FLANGE_Z, PTT_X, PTT_Y)
+    return cap.union(flange).union(nose)
 
 
 def mat():
@@ -69,7 +88,10 @@ def mat():
     bevel = (cq.Workplane("XY", origin=(0, ART_Y, MAT_FACE - 1))
              .rect(WINDOW, WINDOW).workplane(offset=2)
              .rect(WINDOW + 4, WINDOW + 4).loft(ruled=True))
-    return plate.cut(slab(WINDOW, WINDOW, 9, 11, y=ART_Y)).cut(bevel)
+    # Both wings pass through this notch when the loaded front is lowered.
+    # Leave the cut below the visible edge of the moulding (Y = -42).
+    keyway = slab(13.8, 3.8, 9, 12, PTT_X, PTT_Y)
+    return plate.cut(slab(WINDOW, WINDOW, 9, 11, y=ART_Y)).cut(bevel).cut(keyway)
 
 
 def tray():
@@ -97,16 +119,21 @@ def tray():
     for x in (-28.5, 28.5):
         for y in (-42, 42):
             shell = shell.union(slab(3.6, 2.4, FLOOR, MAT_BACK, x, y))
-    return shell.union(pins([(-29, 0), (28.5, -7)], 3, FLOOR, MAT_BACK))
+    # The left wing bottoms out on this post, just outside the circular PCB.
+    stop = slab(2, 3, FLOOR, FLANGE_Z - STROKE, PTT_X - 5.4, PTT_Y)
+    return shell.union(pins([(-29, 0), (28.5, -7)], 3, FLOOR, MAT_BACK)).union(stop)
 
 
 def main():
     assembly = cq.Assembly(name="Sputnik")
     for name, part, color in (("frame", moulding(), "#713E27"),
                               ("mat", mat(), "#FFF2D9"),
-                              ("back", tray(), "#513224")):
+                              ("back", tray(), "#513224"),
+                              ("button", button(), "#713E27")):
         assert part.val().isValid() and len(part.solids().vals()) == 1, name
         assembly.add(part, name=name, color=cq.Color(color))
+        if name == "button":  # Lay the entire T profile flat. No supports.
+            part = part.translate((-PTT_X, -PTT_Y, -SHOULDER)).rotate((0, 0, 0), (1, 0, 0), -90)
         bed = part.translate((0, 0, -part.val().BoundingBox().zmin))
         bed.val().exportStl(str(OUT / f"{name}.stl"), tolerance=.015,
                             angularTolerance=.1, relative=False)

@@ -4,10 +4,21 @@
 #include <WebServer.h>
 #include <WiFi.h>
 
+#include "gallery.h"
 #include "page.h"
 
 constexpr uint16_t kMinMinutes = 5, kMaxMinutes = 23 * 60;
 constexpr uint32_t kSetupMs = 180000;
+constexpr size_t kImageCount = sizeof(gallery) / sizeof(gallery[0]);
+static_assert(kIntervalMinutes >= kMinMinutes && kIntervalMinutes <= kMaxMinutes);
+
+long numberField(const String &field) {
+  if (field.isEmpty() || field.length() > 4) return -1;
+  for (char c : field) {
+    if (c < '0' || c > '9') return -1;
+  }
+  return field.toInt();
+}
 
 uint16_t readInterval(uint16_t fallback) {
   Preferences prefs;
@@ -49,16 +60,13 @@ void configureFrame(uint16_t &minutes, unsigned current) {
   });
   server.on("/frame", HTTP_GET, [&] {
     server.sendHeader("Cache-Control", "no-store");
-    const long index = server.arg("index").toInt();
+    const long index = numberField(server.arg("index"));
     if (index < 1 || index > long(kImageCount)) return server.send(404);
     server.send_P(200, "application/octet-stream",
                   reinterpret_cast<const char *>(gallery[index - 1]), sizeof(gallery[0]));
   });
   server.on("/interval", HTTP_POST, [&] {
-    const String field = server.arg("minutes");
-    if (field.isEmpty() || field.length() > 4 || strspn(field.c_str(), "0123456789") != field.length())
-      return server.send(400, "text/plain", "Use whole minutes.");
-    const int value = field.toInt();
+    const long value = numberField(server.arg("minutes"));
     if (value < kMinMinutes || value > kMaxMinutes)
       return server.send(400, "text/plain", "Choose 5 to 1380 minutes.");
     if (value != minutes && !storeInterval(value))
