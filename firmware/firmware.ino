@@ -8,14 +8,15 @@
 #include "panel.h"
 #include "settings.h"
 
-static_assert(kImageCount && sizeof(gallery[0]) == panel::kFrameBytes);
+static_assert(kBytes == panel::kFrameBytes);
 constexpr gpio_num_t kPtt = GPIO_NUM_8;
 constexpr int64_t kSecond = 1000000;
 
 HWCDC usb;
-// RTC memory survives deep sleep. Only interval changes write flash.
+// RTC memory survives deep sleep. Playback never writes flash.
 RTC_DATA_ATTR unsigned current = 0;  // One-based, zero before the first successful refresh.
-RTC_DATA_ATTR uint16_t minutes = 0;
+RTC_DATA_ATTR unsigned queued = 0;
+RTC_DATA_ATTR Rotation rotation{};
 RTC_DATA_ATTR int64_t lastStart = -1;
 
 void setup() {
@@ -25,22 +26,49 @@ void setup() {
   rtc_gpio_deinit(kPtt);
   pinMode(kPtt, INPUT_PULLUP);
   usb.begin(115200);
-  if (!minutes) minutes = readInterval(kIntervalMinutes);
+  if (!rotation.minutes) loadRotation(rotation);
 
-  // A tap wakes from sleep. Holding PTT at power-on also gives a USB flash window.
+  // A tap opens the gallery. Hold for three seconds to replace the network.
   if (wake == ESP_SLEEP_WAKEUP_EXT1 || (cold && digitalRead(kPtt) == LOW)) {
-    usb.println("PTT setup at http://192.168.4.1/");
-    configureFrame(minutes, current);
+    const uint32_t start = millis();
+    while (digitalRead(kPtt) == LOW && millis() - start < 3000) delay(10);
+    if (connectFrame(millis() - start >= 3000)) {
+      const auto address = WiFi.localIP();
+      usb.printf("Home Wi-Fi http://%s/\r\n", address.toString().c_str());
+      if (MDNS.begin("sputnik")) MDNS.addService("http", "tcp", 80);
+      serveGallery(rotation, current, queued, address);
+      MDNS.end();
+    }
+    WiFi.mode(WIFI_OFF);
   }
-  usb.printf("Frame %u/%u, interval %u min\r\n", current, unsigned(kImageCount), minutes);
+  usb.printf("Frame %u, interval %u min\r\n", current, rotation.minutes);
 }
 
 void advance() {
-  const unsigned next = current % kImageCount + 1;
+  unsigned next = queued ? queued : rotation.after(current);
   const uint32_t started = millis();
-  const bool ok = panel::showImage(gallery[next - 1]);
-  if (ok) current = next;
-  usb.printf("Frame %u/%u %s, %lu ms\r\n", next, unsigned(kImageCount),
+  std::unique_ptr<prints::Record> record;
+  if (next >= kFirstAdded) record.reset(new (std::nothrow) prints::Record);
+  while (next >= kFirstAdded && (!record || !prints::read(next, *record))) {
+    // A damaged slot must not stop the rest of the rotation.
+    rotation.enabled[next] = 0;
+    queued = 0;
+    next = rotation.after(current);
+  }
+  if (!next) {
+    rotation.enabled[1] = 1;
+    next = 1;
+  }
+  if (next == current) {
+    queued = 0;
+    return;  // E-paper holds a single selected painting without a refresh.
+  }
+  const bool ok = panel::showImage(next < kFirstAdded ? gallery[next - 1] : record->pixels);
+  if (ok) {
+    current = next;
+    queued = 0;
+  }
+  usb.printf("Frame %u %s, %lu ms\r\n", next,
              ok ? "displayed" : "failed, check SPI, BUSY and PWR", millis() - started);
 }
 
@@ -54,7 +82,7 @@ bool armButton() {
 
 void loop() {
   // Measure start to start, including refresh time and any visit to settings.
-  const int64_t interval = minutes * 60 * kSecond;
+  const int64_t interval = rotation.minutes * 60 * kSecond;
   const int64_t now = esp_rtc_get_time_us();
   if (lastStart < 0 || now - lastStart >= interval) {
     lastStart = now;

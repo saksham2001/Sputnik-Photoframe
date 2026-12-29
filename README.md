@@ -8,19 +8,25 @@ A miniature wall frame for **Sputnik Rev B.3** and the [Waveshare 1.54″ Spectr
 
 ![Three finishes showing poppies, a seaside village and a cat on a rooftop](renders/trio.webp)
 
-## Change the interval
+## Choose what hangs on the wall
 
-<img src="renders/settings.png" width="220" align="right" alt="Sputnik gallery with The Starry Night, artist, museum link and interval controls">
+<p>
+  <img src="renders/settings.webp" width="30%" alt="The Starry Night with Show next and interval controls">
+  <img src="renders/collection.webp" width="30%" alt="Museum highlights, artist search and photo import">
+  <img src="renders/crop.webp" width="30%" alt="A six-ink crop of The Bedroom ready to add">
+</p>
 
-1. When the picture is steady, tap the little brown key in the bottom inner ridge, just left of centre. It presses **PTT** on Sputnik. Keep the external antenna attached.
-2. Join **Sputnik Frame** with the private password in `firmware/.frame-key` on the computer used to flash it. Stay connected if your phone warns that the network has no internet.
-3. Open [192.168.4.1](http://192.168.4.1/). Swipe through the gallery, choose **5–1380 minutes** and tap **Save & sleep**.
+**First connection** · With the antenna attached and the picture steady, tap the small key on the bottom inner ridge, just left of centre. It presses **PTT**. Join **Sputnik Frame** using the private key in `firmware/.frame-key` on the computer that built the firmware. Stay connected when your phone reports no internet. Open [192.168.4.1](http://192.168.4.1/) within three minutes, enter your 2.4 GHz Wi-Fi details and tap **Connect frame**. Sputnik checks the connection before saving it. Return your phone to home Wi-Fi.
 
-Browsing leaves the panel alone. Museum links need internet access. Wi-Fi switches off after saving or after three minutes. The interval survives power loss.
+**Open the gallery** · Tap PTT whenever the frame is asleep. On the same Wi-Fi, open [sputnik.local](http://sputnik.local/) or the IP shown during setup. Sign in as `frame` with the **Sputnik Frame** key. Use a trusted network that lets devices reach each other. The local page uses HTTP. To change networks, hold PTT for four seconds while the picture is steady and repeat setup.
 
-The ESP32 enters deep sleep between pictures, including on USB. The settings page is offline during sleep. The next change is timed from the start of the last one. Away from a computer, it also uses light sleep while waiting for the display. A shorter interval can trigger a change when settings close if the new deadline has passed.
+- **+ Add art** opens [16 highlights](art/chicago/catalog.json) from the Art Institute of Chicago. Search the [museum collection](https://api.artic.edu/docs/) by title or artist, or choose a photo. Drag and zoom the square preview, then tap **Add to frame**. Your phone sends only the caption, source ID and six-ink print to Sputnik.
+- **Rotation** lets you choose the lineup. Keep one work selected to hold it without repeated refreshes. Adding or removing a print changes storage immediately. There are 32 spaces beyond the built-in gallery.
+- **Frame** lets you swipe between works, tap **Show next** and set **5–1380 minutes**. **Save & sleep** applies the rotation and turns off Wi-Fi. The chosen work appears at the next scheduled refresh.
 
-<br clear="right">
+The gallery closes after five minutes. Saved artwork, rotation and interval survive power loss. The phone retrieves the highlights from this repository and sends searches to the museum. If the museum is unavailable, search falls back to the highlights. Your own photos stay on your phone and the frame.
+
+The ESP32 uses deep sleep between pictures on both USB and battery. It keeps Wi-Fi off during normal playback and times changes from the start of the previous refresh. Away from a computer it also uses light sleep while waiting for the display.
 
 ## Print
 
@@ -71,14 +77,16 @@ Replace the example port with Sputnik’s USB port. Flashing replaces the curren
 python3 gallery.py --flash /dev/cu.usbmodem101
 ```
 
-For your own photos, preview the crop, then flash. This example sets a one-hour default. A saved web setting takes priority.
+To replace the built-in set at compile time, preview the crop, then flash. This example sets a one-hour default. Saved rotation settings take priority and refer to positions in the built-in set.
 
 ```sh
 python3 gallery.py --preview previews ~/Pictures/Frame
 python3 gallery.py --minutes 60 --flash /dev/cu.usbmodem101 ~/Pictures/Frame
 ```
 
-[gallery.py](gallery.py) accepts 1–64 files in playback order or a folder sorted by filename. It centre-crops to 240 × 240 and dithers to six inks. Use `--rotate 90`, `180` or `270` clockwise. A cold start returns to picture one. An optional [catalog.json](art/catalog.json) beside the images supplies titles, artists and HTTPS links. Otherwise the page uses filenames. Keep the generated key and firmware binary private.
+[gallery.py](gallery.py) accepts 1–64 files in playback order or a folder sorted by filename. It centre-crops to 240 × 240 and dithers to six inks. Use `--rotate 90`, `180` or `270` clockwise. A cold start returns to the first selected print. An optional [catalog.json](art/catalog.json) beside the images supplies titles, artists and HTTPS links. Otherwise the page uses filenames. Keep the generated key and firmware binary private.
+
+The first phone import checks that the `ffat` partition is blank before reserving space for print records. Keep the supplied partition layout and leave this partition unmounted. A full flash erase removes saved prints and network settings.
 
 **Test before closing.** Unplug USB, connect the display, then restore power. The panel flashes for about 27 seconds. The first print is *The Starry Night*. USB serial reports the result at 115200 baud, then disappears during deep sleep. Use [an observer that leaves reset alone](https://github.com/espressif/esp-idf/issues/8889) such as ESP-IDF Monitor with `--no-reset`. A serial reset restarts the gallery. The [display driver](firmware/panel.h) expects BUSY to go low, then high, as in [Waveshare’s example](https://github.com/waveshareteam/1.54inch_e-Paper_E/blob/c47e06cfe0e156e765216183837ad49ad8538c02/example/ESP32-S3/EPD_1in54e.cpp). After a timeout, it powers down and retries at the next interval. Allow at least three minutes between manual refreshes, including resets.
 
