@@ -2,10 +2,8 @@
 
 #include <cJSON.h>
 
-#include "art.js.h"
 #include "library.h"
 #include "home_wifi.h"
-#include "page.h"
 
 constexpr uint32_t kSessionMs = 300000;
 
@@ -40,6 +38,7 @@ void sendState(WebServer &server, const Rotation &r, unsigned current, unsigned 
   cJSON_AddNumberToObject(state, "minutes", r.minutes);
   cJSON_AddNumberToObject(state, "current", current);
   cJSON_AddNumberToObject(state, "next", queued);
+  cJSON_AddNumberToObject(state, "firstAdded", kFirstAdded);
   cJSON_AddNumberToObject(state, "capacity", kCapacity);
   cJSON_AddNumberToObject(state, "seconds", elapsed < kSessionMs ? (kSessionMs - elapsed) / 1000 : 0);
   unsigned id = 0;
@@ -131,6 +130,9 @@ void serveGallery(Rotation &rotation, unsigned &current, unsigned &queued, IPAdd
   Upload upload{};
   server.on("/", HTTP_GET, [&] {
     server.send_P(200, "text/html; charset=utf-8", kPage);
+  });
+  server.on("/gallery.js", HTTP_GET, [&] {
+    server.send_P(200, "text/javascript; charset=utf-8", kGalleryScript);
   });
   server.on("/art.js", HTTP_GET, [&] {
     server.send_P(200, "text/javascript; charset=utf-8", kArtScript);

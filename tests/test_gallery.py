@@ -1,9 +1,11 @@
+import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -19,14 +21,14 @@ class GalleryTests(unittest.TestCase):
     def test_art_round_trip_and_controller_codes(self):
         path = self.root / "art.png"
         image = Image.new("RGB", (240, 240))
-        colors = [0x000000, 0xffffff, 0xffff00, 0xff0000, 0x0000ff, 0x00ff00]
+        colors = [0x000000, 0xFFFFFF, 0xFFFF00, 0xFF0000, 0x0000FF, 0x00FF00]
         image.frombytes(b"".join(c.to_bytes(3, "big") for c in colors) * 9600)
         image.save(path)
         header = self.root / "gallery.h"
         gallery.build([path], header, preview=self.root / "preview")
         with Image.open(self.root / "preview/frame-01.png") as preview:
             self.assertEqual(preview.tobytes(), image.tobytes())
-        source = header.read_text()
+        source = header.read_text(encoding="utf-8")
         self.assertIn("static const uint8_t gallery[][28800] PROGMEM", source)
         data = bytes.fromhex("".join(re.findall(r"0x([0-9a-f]{2}),", source)))
         self.assertEqual(data, bytes.fromhex("01 23 56") * 9600)
@@ -60,17 +62,72 @@ class GalleryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gallery.build([photo], self.root / "gallery.h", minutes=minutes)
         args = ["gallery.py", str(photo), "--minutes", "10"]
-        with patch.object(gallery, "ROOT", self.root), patch("subprocess.run") as run:
+        with (
+            patch.object(gallery, "ROOT", self.root),
+            patch("subprocess.run") as run,
+            patch("sys.stdout", new_callable=io.StringIO) as log,
+        ):
             with patch("sys.argv", args):
                 gallery.main()
             run.assert_not_called()
             header = self.root / "firmware/gallery.h"
-            self.assertIn("kIntervalMinutes = 10;", header.read_text())
+            self.assertIn("kIntervalMinutes = 10;", header.read_text(encoding="utf-8"))
+            with patch("sys.argv", args + ["--build"]):
+                gallery.main()
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0][1:4], ["compile", "--profile", "sputnik"])
+            run.reset_mock()
             with patch("sys.argv", args + ["--flash", "test-port"]):
                 gallery.main()
+            self.assertEqual([c.args[0][1] for c in run.call_args_list], ["compile", "upload"])
             command = run.call_args.args[0]
-            self.assertIn("--upload", command)
+            self.assertIn("--verify", command)
             self.assertEqual(command[command.index("--port") + 1], "test-port")
+            key = (self.root / "firmware/.frame-key").read_text().strip()
+            self.assertNotIn(key, log.getvalue())
+            with patch("sys.argv", ["gallery.py", "--show-key"]):
+                gallery.main()
+            self.assertEqual(log.getvalue().splitlines()[-1], key)
+
+    def test_usb_discovery_ignores_unrelated_serial_ports(self):
+        def port(address, vid, pid):
+            return {
+                "port": {
+                    "protocol": "serial",
+                    "address": address,
+                    "properties": {"vid": vid, "pid": pid},
+                }
+            }
+
+        for address in ("COM7", "/dev/cu.usbmodem101", "/dev/ttyACM0"):
+            ports = [port("unrelated", "0x303A", "0x0002"), port(address, "0x303a", "0x1001")]
+            with (
+                patch("subprocess.run") as run,
+                patch("builtins.input", return_value="y"),
+                patch("sys.stdout", new_callable=io.StringIO),
+            ):
+                run.return_value.stdout = json.dumps({"detected_ports": ports})
+                self.assertEqual(gallery.choose_port(), address)
+
+    def test_no_upload_on_ambiguous_port_cancel_or_compile_error(self):
+        with (
+            patch("subprocess.run") as run,
+            patch("gallery.usb_ports") as ports,
+            patch("builtins.input", return_value="q"),
+            patch("sys.stdout", new_callable=io.StringIO),
+        ):
+            for devices, error in [
+                ([], SystemExit),
+                (["COM1"], SystemExit),
+                (["COM1", "COM2"], ValueError),
+            ]:
+                ports.return_value = devices
+                with self.assertRaises(error):
+                    gallery.compile_firmware("auto")
+            run.side_effect = subprocess.CalledProcessError(1, "compile")
+            with self.assertRaises(subprocess.CalledProcessError):
+                gallery.compile_firmware("COM1")
+            self.assertTrue(all(c.args[0][1] == "compile" for c in run.call_args_list))
 
     def test_source_order_and_limits(self):
         with self.assertRaises(ValueError):
@@ -78,8 +135,7 @@ class GalleryTests(unittest.TestCase):
         for name in ["b.JPG", "a.png", "notes.txt", ".hidden.png"]:
             (self.root / name).touch()
         first = self.root / "b.JPG"
-        self.assertEqual(gallery.sources([first, self.root]),
-                         [first, self.root / "a.png", first])
+        self.assertEqual(gallery.sources([first, self.root]), [first, self.root / "a.png", first])
         with self.assertRaises(ValueError):
             gallery.sources([first] * (gallery.MAX_IMAGES + 1))
 
@@ -94,8 +150,9 @@ class GalleryTests(unittest.TestCase):
             self.assertTrue(entry["artist"] and entry["url"].startswith("https://"))
             with Image.open(image) as src:
                 self.assertEqual(src.size, (240, 240))
-                self.assertEqual(gallery.convert(image).convert("RGB").tobytes(),
-                                 src.convert("RGB").tobytes())
+                self.assertEqual(
+                    gallery.convert(image).convert("RGB").tobytes(), src.convert("RGB").tobytes()
+                )
 
     def test_custom_catalog_in_playback_order(self):
         path = self.root / "catalog.json"
@@ -112,9 +169,14 @@ class GalleryTests(unittest.TestCase):
         path = self.root / "art.png"
         Image.new("RGB", (240, 240), "yellow").save(path)
         header = self.root / "gallery.h"
+        with self.assertRaises(ValueError):
+            gallery.setup_key(self.root / ".frame-key", create=False)
         gallery.build([path], header)
         key = (self.root / ".frame-key").read_text().strip()
         self.assertRegex(key, r"^[0-9a-f]{12}$")
-        self.assertIn("kIntervalMinutes = 5;", header.read_text())
+        source = header.read_text(encoding="utf-8")
+        self.assertIn("kIntervalMinutes = 5;", source)
+        for filename in gallery.ASSETS.values():
+            self.assertIn((gallery.WEB / filename).read_text(encoding="utf-8"), source)
         gallery.build([path], header, minutes=60)
-        self.assertIn(f'kSetupKey[] = "{key}";', header.read_text())
+        self.assertIn(f'kSetupKey[] = "{key}";', header.read_text(encoding="utf-8"))

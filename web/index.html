@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f3ea" />
+    <title>Sputnik — Your gallery</title>
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        --paper: #f7f3ea;
+        --green: #234939;
+        --rust: #883d22;
+        --rule: #dcd5c7;
+        font: 16px/1.45 system-ui, sans-serif;
+        color: #2e3027;
+        background: var(--paper);
+        margin: auto;
+        padding: 18px 22px;
+        max-width: 465px;
+        overflow-wrap: anywhere;
+      }
+      header, .row, nav, .field, .item, .choice { display: flex; align-items: center; gap: 8px; }
+      header, .row { justify-content: space-between; }
+      header { padding-bottom: 15px; position: sticky; top: 0; z-index: 2; background: var(--paper); }
+      header, nav, button:not(.card) { overflow-wrap: normal; }
+      strong, h1, h2 { font: normal 25px/1.15 Georgia, serif; letter-spacing: -0.6px; margin: 0; }
+      strong { display: flex; align-items: center; gap: 9px; font-size: 27px; }
+      h1, h2 { margin-bottom: 12px; }
+      a, .text { color: var(--rust); text-underline-offset: 3px; }
+      p { color: #665e50; text-align: center; font-size: 14px; margin: 12px auto; }
+      small, figcaption, #timer { font-size: 13px; color: #655e55; font-variant-numeric: tabular-nums; }
+      button, input, .pick { font: inherit; color: inherit; }
+      button, .pick {
+        cursor: pointer;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid #d5cfc3;
+        background: none;
+        padding: 6px 12px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      button[aria-pressed='true'] { color: var(--rust); background: #f4e2d2; border-color: #985132; }
+      button:disabled, .pick:has(:disabled) { cursor: default; opacity: 0.55; }
+      button[type='submit'], .pick { background: var(--green); color: white; border: 0; font-weight: 600; }
+      button.primary, .pick {
+        display: block;
+        text-align: center;
+        padding: 13px 10px;
+        width: 100%;
+        font-size: 16px;
+      }
+      .text { background: none; border: 0; padding: 0 5px; }
+      nav { padding: 3px; border-radius: 12px; background: #eae4d8; gap: 2px; margin-bottom: 19px; }
+      nav button, .presets button { flex: 1; border: none; padding: 6px 2px; }
+      nav button[aria-current='true'] { background: #fffdf7; box-shadow: 0 1px 3px #45382724; }
+      figure { text-align: center; margin: 0; }
+      #gallery { touch-action: pan-y; }
+      #gallery button { width: 44px; border-radius: 50%; font: 28px/1 Georgia, serif; }
+      canvas { display: block; }
+      #art {
+        width: min(62%, 23vh, 208px);
+        background: #fffdf5;
+        padding: 13px;
+        border: 8px solid #885336;
+        outline: 1px solid #643916;
+        outline-offset: -4px;
+        box-shadow: 0 8px 12px #49362125, 1px 2px 3px #51361860;
+      }
+      figcaption { margin-top: 14px; }
+      #title { display: block; margin: 3px 0; color: #292d24; font: italic 24px/1.1 Georgia, serif; }
+      .actions { justify-content: center; margin: 13px 0 18px; gap: 14px; }
+      .choice { min-height: 44px; cursor: pointer; font-size: 14px; }
+      input { width: 100%; min-width: 0; accent-color: var(--green); }
+      input[type='checkbox'] { flex: none; width: 20px; height: 20px; margin: 0; }
+      input:not([type='checkbox'], [type='range']), .field {
+        border: 1px solid #b7ae9d;
+        border-radius: 10px;
+        background: #fffcf6;
+        min-height: 46px;
+        padding: 9px 12px;
+      }
+      .field span { padding-right: 12px; flex: none; }
+      #frame .field { padding: 0; }
+      #minutes { background: none; border: 0; font-size: 21px; }
+      .presets { margin: 10px 0 2px; }
+      .presets button { border: 1px solid var(--rule); }
+      #rotation:not([hidden]) ~ footer, #add:not([hidden]) ~ footer:has(#notice:not([hidden])) {
+        position: sticky;
+        bottom: 0;
+      }
+      footer { background: var(--paper); padding: 10px 0 max(8px, env(safe-area-inset-bottom)); }
+      [role='alert'] { color: #9f321e; }
+      [role='alert'].ok { color: var(--green); }
+      #rotation h1 { margin: 0; }
+      .item { border-top: 1px solid var(--rule); padding: 5px 0; gap: 12px; }
+      .item label { min-width: 0; flex: 1; gap: 12px; font-size: 15px; }
+      .item small, .card small { display: block; font-weight: 400; }
+      .item span { display: block; }
+      .pick { position: relative; overflow: hidden; }
+      .pick input { cursor: pointer; opacity: 0; position: absolute; inset: 0; height: 100%; margin: 0; }
+      .pick:focus-within { outline: 2px solid var(--rust); outline-offset: 3px; }
+      #browse h1 { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 18px; }
+      #browse small, #edit label { font-size: 14px; }
+      #search { margin: 12px 0; }
+      #search button, .item button, #cancel { flex: none; }
+      #results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 12px; }
+      .card { text-align: left; padding: 0; border: none; align-self: start; font-size: 15px; }
+      .card img {
+        display: block;
+        aspect-ratio: 1;
+        width: 100%;
+        object-fit: cover;
+        margin-bottom: 5px;
+        border-radius: 4px;
+        background: #e8e2d9;
+      }
+      #crop {
+        touch-action: none;
+        cursor: move;
+        width: min(240px, 28vh, 100%);
+        margin: 10px auto;
+        outline: 1px solid var(--rule);
+      }
+      #edit label { display: block; margin-bottom: 9px; }
+      #edit .row { display: flex; }
+      #edit p { margin: 8px auto; }
+      #zoom { flex: 1; margin: 0; min-height: 36px; }
+      #edit h1 { margin-bottom: 0; }
+      @media (max-height: 720px) {
+        body { padding: 12px 18px; }
+        header { padding-bottom: 10px; }
+        nav { margin-bottom: 13px; }
+        #art { width: 136px; padding: 8px; }
+        figcaption { margin-top: 9px; }
+        #title { font-size: 21px; }
+        h2 { font-size: 22px; }
+        .actions { margin: 8px auto 10px; }
+        .presets { margin-top: 7px; }
+        footer { padding-top: 7px; }
+      }
+      @media (max-height: 600px) {
+        body { padding-block: 7px; }
+        header { padding-bottom: 6px; }
+        nav { margin-bottom: 7px; }
+        figcaption { margin-top: 5px; }
+        .actions { margin: 3px auto; }
+        footer { padding: 4px 0 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>
+        <svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true">
+          <circle cx="17" cy="13" r="11" fill="#ce5834" />
+          <path d="M0 21l9-10 8 9 6-5 7 6v6H0" fill="#234939" stroke="#f7f3ea" stroke-width="2" />
+        </svg>
+        Sputnik
+      </strong>
+      <span id="timer"></span>
+    </header>
+    <main hidden>
+      <nav aria-label="Gallery settings">
+        <button value="frame">Frame</button>
+        <button value="rotation">Rotation</button>
+        <button value="add">+ Add art</button>
+      </nav>
+      <section id="frame">
+        <figure>
+          <div id="gallery" class="row">
+            <button aria-label="Previous artwork">‹</button>
+            <canvas id="art" width="240" height="240" role="img"></canvas>
+            <button aria-label="Next artwork">›</button>
+          </div>
+          <figcaption aria-live="polite">
+            <span id="position"></span>
+            <span id="title"></span>
+            <span id="artist"></span>
+            <a id="link" target="_blank" rel="noopener noreferrer">Read more ↗</a>
+          </figcaption>
+        </figure>
+        <div class="row actions">
+          <label class="choice">
+            <input id="enabled" type="checkbox" />
+            In rotation
+          </label>
+          <button id="next" aria-pressed="false">Show next</button>
+        </div>
+        <h2><label for="minutes">Change artwork every</label></h2>
+        <div class="row field">
+          <input
+            id="minutes"
+            type="number"
+            form="save"
+            inputmode="numeric"
+            required
+            min="5"
+            max="1380"
+            step="1"
+            aria-describedby="unit"
+          />
+          <span id="unit">minutes</span>
+        </div>
+        <div class="row presets" role="group" aria-label="Preset intervals">
+          <button value="5">5 min</button>
+          <button value="15">15 min</button>
+          <button value="60">1 hr</button>
+          <button value="360">6 hr</button>
+        </div>
+      </section>
+      <section id="rotation" hidden>
+        <div class="row">
+          <h1>Rotation</h1>
+          <button class="text" id="all"></button>
+        </div>
+        <p id="summary"></p>
+        <div id="list"></div>
+        <template id="entry">
+          <div class="item">
+            <label class="choice">
+              <input type="checkbox" />
+              <span>
+                <span></span>
+                <small></small>
+              </span>
+            </label>
+            <button class="text view">View</button>
+            <button class="text remove">Remove</button>
+          </div>
+        </template>
+      </section>
+      <section id="add" hidden>
+        <div id="browse">
+          <p id="space"></p>
+          <label class="pick">
+            Choose a photo
+            <input type="file" id="photo" accept="image/*" />
+          </label>
+          <h1>Art Institute of Chicago</h1>
+          <small>Tap a public-domain work to crop and preview.</small>
+          <form id="search" class="row">
+            <input type="search" aria-label="Search the museum" placeholder="Artist or painting" />
+            <button type="submit">Search</button>
+          </form>
+          <p id="progress" role="status"></p>
+          <div id="results"></div>
+          <template id="card">
+            <button class="card">
+              <img loading="lazy" alt="" />
+              <span></span>
+              <small></small>
+            </button>
+          </template>
+        </div>
+        <form id="edit" hidden>
+          <div class="row">
+            <h1>Frame the artwork</h1>
+            <button type="button" class="text" id="cancel">Cancel</button>
+          </div>
+          <canvas
+            id="crop"
+            width="240"
+            height="240"
+            tabindex="0"
+            role="img"
+            aria-label="Six-color crop. Drag or use arrow keys to reposition."
+          ></canvas>
+          <label class="row">
+            Zoom
+            <input type="range" id="zoom" min="1" max="4" step=".01" value="1" />
+          </label>
+          <p>Drag to position the six-color preview.</p>
+          <label>
+            Title
+            <input id="name" required maxlength="192" />
+          </label>
+          <label>
+            Artist
+            <input id="by" maxlength="96" placeholder="Optional" />
+          </label>
+          <a id="source" target="_blank" rel="noopener noreferrer">Read more ↗</a>
+          <p>Adding stores a copy. Save to show it next.</p>
+          <button class="primary" type="submit">Add to frame</button>
+        </form>
+      </section>
+      <footer>
+        <p id="notice" role="alert" hidden></p>
+        <form id="save"><button class="primary" type="submit">Save &amp; sleep</button></form>
+      </footer>
+    </main>
+    <div id="status" role="status">
+      <h1>Opening gallery…</h1>
+      <div></div>
+      <p>
+        Tap PTT to wake Sputnik, then open
+        <a href="http://sputnik.local/">sputnik.local</a>
+        .
+      </p>
+    </div>
+    <script type="module" src="/gallery.js"></script>
+  </body>
+</html>

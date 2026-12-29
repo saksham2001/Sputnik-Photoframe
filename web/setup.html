@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sputnik · Connect</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        font: 16px/1.5 system-ui, sans-serif;
+        background: #f7f3ea;
+        color: #2e3027;
+        max-width: 430px;
+        padding: 28px;
+        margin: auto;
+      }
+      header { font: 26px Georgia, serif; border-bottom: 1px solid #dcd6ca; padding-bottom: 16px; }
+      header::before { content: '●'; color: #ce5834; margin-right: 9px; }
+      h1 { font: normal 31px Georgia, serif; margin: 30px 0 10px; }
+      p { color: #645e52; font-size: 15px; }
+      label { font-weight: 500; }
+      input, button { width: 100%; font: inherit; min-height: 48px; padding: 10px 14px; border-radius: 10px; }
+      input { display: block; background: #fffcf6; border: 1px solid #b7ae9d; margin: 5px 0 18px; }
+      button { color: white; background: #234939; border: 0; font-weight: 600; }
+      button:disabled { opacity: 0.6; }
+      a { color: #864326; }
+      [role='alert'] { color: #9f321e; }
+    </style>
+  </head>
+  <body>
+    <header>Sputnik</header>
+    <form method="post" action="/connect">
+      <h1>Join your home Wi-Fi</h1>
+      <p>Enter a 2.4 GHz network. Sputnik saves it on the frame and only connects when you press PTT.</p>
+      <label>
+        Network name
+        <input
+          required
+          name="ssid"
+          maxlength="32"
+          autocapitalize="off"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </label>
+      <label>
+        Wi-Fi password
+        <input
+          required
+          name="password"
+          type="password"
+          minlength="8"
+          maxlength="63"
+          autocomplete="off"
+        />
+      </label>
+      <button>Connect frame</button>
+      <p role="alert"></p>
+    </form>
+    <section hidden>
+      <h1>Connected</h1>
+      <p>
+        Return your phone to home Wi-Fi and open
+        <a href="http://sputnik.local/">sputnik.local</a>
+        or
+        <a id="ip"></a>
+        within five minutes.
+      </p>
+      <p>
+        Sign in as
+        <b>frame</b>
+        with the
+        <b>Sputnik Frame</b>
+        setup password. Keep this address for later.
+      </p>
+    </section>
+    <script>
+      const form = document.querySelector('form'),
+        button = form.querySelector('button');
+      form.onsubmit = async event => {
+        event.preventDefault();
+        button.disabled = true;
+        button.textContent = 'Connecting…';
+        form.querySelector('p[role]').textContent = '';
+        try {
+          const response = await fetch('/connect', {
+            method: 'POST',
+            headers: { 'X-Sputnik': '1' },
+            body: new URLSearchParams(new FormData(form)),
+          });
+          const message = await response.text();
+          if (!response.ok) throw Error(message);
+          form.reset();
+          form.hidden = true;
+          const ip = document.querySelector('#ip');
+          ip.textContent = message;
+          ip.href = 'http://' + message + '/';
+          document.querySelector('section').hidden = false;
+        } catch (error) {
+          form.querySelector('p[role]').textContent =
+            error.name === 'TypeError'
+              ? 'Connection interrupted. Try sputnik.local on home Wi-Fi or reconnect to Sputnik Frame.'
+              : error.message;
+          button.disabled = false;
+          button.textContent = 'Connect frame';
+        }
+      };
+    </script>
+  </body>
+</html>
